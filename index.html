@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shahin Telecom (উত্তরপাড়া শাহীনের দোকান) — QR Direct Print</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Noto Sans Bengali & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- QRCode.js for QR Poster Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Print Media Styles for Canon LBP6030 / A4 */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                z-index: 99999;
+            }
+            #print-area img {
+                max-width: 100% !important;
+                max-height: 100vh !important;
+                object-fit: contain;
+            }
+            .no-print {
+                display: none !important;
+            }
+            @page {
+                size: A4;
+                margin: 10mm;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation / View Switcher -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40 no-print">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-blue-600 flex items-center justify-center shadow-lg">
+                    <i class="fa-solid fa-print text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">Shahin Telecom <span class="text-emerald-400 text-sm font-semibold hidden sm:inline">• QR Print</span></h1>
+                    <p class="text-[11px] sm:text-xs text-slate-300">উত্তরপাড়া শাহীনের দোকান • দফরপুর, আমঝুপি, মেহেরপুর সদর</p>
+                </div>
+            </div>
+
+            <!-- Toggle Buttons -->
+            <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+                <button id="nav-customer-btn" onclick="switchView('customer')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-blue-600 text-white shadow">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <span>কাস্টমার (Send)</span>
+                </button>
+                <button id="nav-admin-btn" onclick="switchView('admin')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-desktop"></i>
+                    <span>দোকান ড্যাশবোর্ড</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Custom Notification Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print pointer-events-none"></div>
+
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-6 no-print">
+
+        <!-- ========================================== -->
+        <!-- 1. CUSTOMER PORTAL VIEW (#customer)        -->
+        <!-- ========================================== -->
+        <section id="view-customer" class="max-w-xl mx-auto">
+            
+            <!-- Shop Banner Card -->
+            <div class="bg-gradient-to-r from-blue-700 via-blue-800 to-emerald-700 rounded-2xl p-5 sm:p-6 text-white shadow-lg mb-5 relative overflow-hidden">
+                <div class="absolute -right-6 -bottom-6 opacity-15 text-9xl">
+                    <i class="fa-solid fa-qrcode"></i>
+                </div>
+                <div class="relative z-10">
+                    <span class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1 rounded-full mb-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span> সরাসরি প্রিন্ট সার্ভিস চালু আছে
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold leading-snug">Shahin Telecom (উত্তরপাড়া শাহীনের দোকান)</h2>
+                    <p class="text-blue-100 text-xs sm:text-sm mt-1">দফরপুর, আমঝুপি, মেহেরপুর সদর | সহজে ছবি বা PDF পাঠিয়ে প্রিন্ট করুন</p>
+                </div>
+            </div>
+
+            <!-- Send Print Form Card -->
+            <div id="customer-form-card" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                <div class="p-5 sm:p-6 space-y-5">
+                    <form id="print-job-form" onsubmit="handleCustomerSubmit(event)" class="space-y-4">
+                        
+                        <!-- Customer Name -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">কাস্টমারের নাম (Customer Name) <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400"></i>
+                                <input type="text" id="cust-name" required placeholder="আপনার নাম লিখুন (যেমন: রাকিব)" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition">
+                            </div>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">মোবাইল নম্বর (ঐচ্ছিক)</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-phone absolute left-3.5 top-3.5 text-slate-400"></i>
+                                <input type="tel" id="cust-phone" placeholder="017XXXXXXXX" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition">
+                            </div>
+                        </div>
+
+                        <!-- File Upload Zone -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">ছবি বা PDF নির্বাচন করুন <span class="text-red-500">*</span></label>
+                            <label for="file-input" id="drop-zone" class="flex flex-col items-center justify-center w-full border-2 border-dashed border-blue-300 rounded-2xl p-5 bg-blue-50/50 hover:bg-blue-50 cursor-pointer transition text-center">
+                                <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,application/pdf" class="hidden" onchange="handleFileSelected(event)">
+                                <div id="upload-placeholder">
+                                    <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-2 text-xl">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                                    </div>
+                                    <p class="text-sm font-bold text-blue-900">এখানে ক্লিক করে ফাইল বেছে নিন</p>
+                                    <p class="text-xs text-slate-500 mt-0.5">JPG, PNG ছবি অথবা PDF (সর্বোচ্চ ৬০০ KB রিকমেন্ডেড)</p>
+                                </div>
+                                <div id="file-preview-info" class="hidden w-full flex items-center justify-between gap-3 bg-white p-3 rounded-xl border border-blue-200 shadow-sm text-left">
+                                    <div class="flex items-center gap-3 overflow-hidden">
+                                        <div id="file-icon-badge" class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 text-lg">
+                                            <i class="fa-solid fa-file-image"></i>
+                                        </div>
+                                        <div class="truncate">
+                                            <p id="selected-file-name" class="text-sm font-bold text-slate-800 truncate">filename.jpg</p>
+                                            <p id="selected-file-size" class="text-xs text-slate-500">120 KB</p>
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="clearSelectedFile(event)" class="text-red-500 hover:bg-red-50 p-2 rounded-lg shrink-0">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Print Options Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                            <!-- Print Type -->
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">প্রিন্টের ধরন</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="print-type" value="bw" checked onchange="calculateEstimate()" class="peer sr-only">
+                                        <div class="p-2.5 rounded-xl border border-slate-300 text-center text-xs sm:text-sm font-semibold text-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition">
+                                            <i class="fa-solid fa-circle-half-stroke mb-1 block text-base"></i>
+                                            সাদা-কালো (B&W)
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="print-type" value="color" onchange="calculateEstimate()" class="peer sr-only">
+                                        <div class="p-2.5 rounded-xl border border-slate-300 text-center text-xs sm:text-sm font-semibold text-slate-700 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-700 transition">
+                                            <i class="fa-solid fa-palette mb-1 block text-base"></i>
+                                            কালার (Color)
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Number of Copies -->
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">কপি সংখ্যা (Copies)</label>
+                                <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden bg-slate-50">
+                                    <button type="button" onclick="adjustCopies(-1)" class="w-12 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg flex items-center justify-center transition">-</button>
+                                    <input type="number" id="cust-copies" value="1" min="1" max="100" readonly class="w-full h-11 text-center font-extrabold text-base bg-white outline-none text-slate-800">
+                                    <button type="button" onclick="adjustCopies(1)" class="w-12 h-11 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg flex items-center justify-center transition">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paper Size & Notes -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">পেপার সাইজ (Paper Size)</label>
+                                <select id="cust-paper" onchange="calculateEstimate()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 outline-none text-sm font-medium">
+                                    <option value="A4">A4 পেপার (সাধারণ)</option>
+                                    <option value="Legal">Legal পেপার (লম্বা)</option>
+                                    <option value="Photo">Photo Paper (4R / পাসপোর্ট)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">বিশেষ নির্দেশনা (ঐচ্ছিক)</label>
+                                <input type="text" id="cust-notes" placeholder="যেমন: শুধু ১ম পাতা" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm">
+                            </div>
+                        </div>
+
+                        <!-- Live Price Estimate Box -->
+                        <div class="bg-slate-900 text-white rounded-xl p-4 flex items-center justify-between shadow-inner">
+                            <div>
+                                <p class="text-xs text-slate-300">আনুমানিক মোট খরচ (প্রতি কপি <span id="rate-per-copy">৳5</span>)</p>
+                                <p class="text-xs text-emerald-400 mt-0.5"><i class="fa-solid fa-circle-info"></i> দোকানে প্রিন্ট দেখে পেমেন্ট করবেন</p>
+                            </div>
+                            <div class="text-right">
+                                <span id="estimated-total" class="text-2xl font-extrabold text-emerald-400">৳5</span>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" id="submit-print-btn" class="w-full bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-700 hover:to-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 text-base">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>প্রিন্টের জন্য পাঠান (Send to Print)</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Confirmation Card (Hidden initially) -->
+            <div id="customer-success-card" class="hidden bg-white rounded-2xl shadow-lg border border-emerald-200 p-6 sm:p-8 text-center space-y-4">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-3xl shadow-inner">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h3 class="text-xl font-extrabold text-slate-800">আপনার ফাইল সফলভাবে পাঠানো হয়েছে!</h3>
+                <p class="text-sm text-slate-600">দোকানের কাউন্টারে নিচের টোকেন নম্বরটি দেখান:</p>
+                
+                <div class="bg-slate-900 text-white rounded-2xl py-4 px-6 inline-block shadow-md">
+                    <p class="text-xs text-slate-400 uppercase tracking-wider">আপনার টোকেন নম্বর</p>
+                    <p id="confirm-token" class="text-3xl font-extrabold text-emerald-400 tracking-wider mt-0.5">#ST-0000</p>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 text-amber-800 text-sm font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-clock fa-spin"></i>
+                    <span>অবস্থা: প্রিন্টের অপেক্ষায় আছে...</span>
+                </div>
+
+                <div class="text-xs text-slate-500 pt-2">
+                    <p id="confirm-summary" class="font-medium"></p>
+                </div>
+
+                <button onclick="resetCustomerForm()" class="mt-2 w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow transition text-sm">
+                    <i class="fa-solid fa-plus mr-1"></i> আরেকটি ফাইল পাঠান
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ========================================== -->
+        <!-- 2. SHOP OPERATOR DASHBOARD (#admin)        -->
+        <!-- ========================================== -->
+        <section id="view-admin" class="hidden space-y-5">
+
+            <!-- Admin PIN Lock Screen -->
+            <div id="admin-lock-screen" class="max-w-sm mx-auto bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8 text-center mt-8">
+                <div class="w-14 h-14 rounded-2xl bg-slate-900 text-emerald-400 flex items-center justify-center mx-auto text-2xl mb-4 shadow">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-800">দোকান ড্যাশবোর্ড লগইন</h2>
+                <p class="text-xs text-slate-500 mt-1 mb-5">Shahin Telecom — Print Queue প্যানেল</p>
+                
+                <form onsubmit="verifyAdminPin(event)" class="space-y-4">
+                    <input type="password" id="admin-pin-input" maxlength="6" placeholder="PIN লিখুন (ডিফল্ট: 1234)" class="w-full text-center tracking-widest text-xl font-bold py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                    <p id="pin-error" class="text-xs text-red-500 font-semibold hidden">ভুল পিন! আবার চেষ্টা করুন।</p>
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow transition">
+                        প্রবেশ করুন (Unlock)
+                    </button>
+                </form>
+                <p class="text-[11px] text-slate-400 mt-4">ডিফল্ট PIN: <span class="font-bold text-slate-600">1234</span> (সেটিংস থেকে পরিবর্তনযোগ্য)</p>
+            </div>
+
+            <!-- Authenticated Admin Content -->
+            <div id="admin-dashboard-content" class="hidden space-y-5">
+                
+                <!-- Top Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase">অপেক্ষমাণ কাজ (Pending)</p>
+                            <h3 id="stat-pending" class="text-3xl font-extrabold text-amber-600 mt-1">0</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-hourglass-half"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase">সম্পন্ন প্রিন্ট (Completed)</p>
+                            <h3 id="stat-completed" class="text-3xl font-extrabold text-emerald-600 mt-1">0</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase">মোট আনুমানিক আয় (৳)</p>
+                            <h3 id="stat-revenue" class="text-3xl font-extrabold text-blue-700 mt-1">৳0</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-bangladeshi-taka-sign"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Sub-Tabs -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex gap-2">
+                        <button id="tab-queue-btn" onclick="switchAdminTab('queue')" class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white shadow transition">
+                            <i class="fa-solid fa-list-check mr-1.5"></i> প্রিন্ট কিউ (Queue)
+                        </button>
+                        <button id="tab-settings-btn" onclick="switchAdminTab('settings')" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-qrcode mr-1.5"></i> রেট ও QR পোস্টার
+                        </button>
+                    </div>
+                    <button onclick="lockAdmin()" class="px-3 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 transition">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> লক করুন
+                    </button>
+                </div>
+
+                <!-- Tab 1: Live Print Queue -->
+                <div id="admin-tab-queue" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+                        <div>
+                            <h3 class="font-bold text-slate-800">লাইভ প্রিন্ট কিউ (Real-Time)</h3>
+                            <p class="text-xs text-slate-500">কাস্টমার ফাইল পাঠানো মাত্রই এখানে চলে আসবে (Canon LBP6030 রেডি)</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> লাইভ সিঙ্ক চালু
+                        </span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                    <th class="px-4 py-3">টোকেন ও সময়</th>
+                                    <th class="px-4 py-3">কাস্টমার</th>
+                                    <th class="px-4 py-3">ফাইলের তথ্য</th>
+                                    <th class="px-4 py-3">বিস্তারিত ও খরচ</th>
+                                    <th class="px-4 py-3">অবস্থা</th>
+                                    <th class="px-4 py-3 text-right">অ্যাকশন</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jobs-table-body" class="divide-y divide-slate-200 text-sm">
+                                <tr>
+                                    <td colspan="6" class="text-center py-12 text-slate-400">
+                                        <i class="fa-solid fa-inbox text-4xl mb-2 block opacity-40"></i>
+                                        এখনো কোনো প্রিন্ট জব আসেনি...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Rate Settings & QR Code Generator -->
+                <div id="admin-tab-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    
+                    <!-- Rate Settings Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                        <h3 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2">
+                            <i class="fa-solid fa-tags text-blue-600 mr-1.5"></i> প্রিন্ট রেট ও সিকিউরিটি সেটিংস
+                        </h3>
+                        <form onsubmit="saveAdminSettings(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">সাদা-কালো (B&W) ৳</label>
+                                    <input type="number" id="setting-bw-rate" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-800">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">কালার (Color) ৳</label>
+                                    <input type="number" id="setting-color-rate" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-800">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">ফটো পেপার (4R) ৳</label>
+                                    <input type="number" id="setting-photo-rate" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-800">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">ড্যাশবোর্ড PIN পরিবর্তন (ঐচ্ছিক)</label>
+                                <input type="text" id="setting-pin" maxlength="6" placeholder="1234" class="w-full sm:w-48 px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-800">
+                            </div>
+
+                            <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow transition text-sm">
+                                <i class="fa-solid fa-floppy-disk mr-1.5"></i> সেটিংস সেভ করুন
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- QR Code Poster Generator Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-
